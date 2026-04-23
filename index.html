@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>植物大战僵尸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 100vh;
+            max-height: 800px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #topBar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            margin: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .stat-icon {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .sun-icon {
+            background: #ffeb3b;
+            color: #ff5722;
+            font-size: 20px;
+        }
+
+        .wave-icon {
+            background: #ff5722;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .heart-icon {
+            background: #e91e63;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        #plantBar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            margin: 0 10px 10px;
+            flex-wrap: wrap;
+        }
+
+        .plant-card {
+            width: 60px;
+            height: 80px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+        }
+
+        .plant-card:hover {
+            transform: scale(1.05);
+        }
+
+        .plant-card.selected {
+            border-color: #ffeb3b;
+            box-shadow: 0 0 15px rgba(255, 235, 59, 0.7);
+        }
+
+        .plant-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .plant-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .sunflower-icon {
+            background: #ffeb3b;
+            color: #ff5722;
+            border-radius: 50%;
+        }
+
+        .peashooter-icon {
+            background: #4caf50;
+            color: #fff;
+        }
+
+        .wall-nut-icon {
+            background: #8d6e63;
+            color: #fff;
+        }
+
+        .snow-pea-icon {
+            background: #00bcd4;
+            color: #fff;
+        }
+
+        .plant-cost {
+            font-size: 12px;
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        #gameCanvas {
+            flex: 1;
+            border: 3px solid #4caf50;
+            border-radius: 10px;
+            margin: 0 10px 10px;
+            cursor: crosshair;
+            background: linear-gradient(to bottom, #8bc34a 0%, #689f38 100%);
+        }
+
+        #controlBar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            margin: 0 10px 10px;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #fff;
+        }
+
+        #startBtn {
+            background: #4caf50;
+        }
+
+        #startBtn:hover {
+            background: #45a049;
+        }
+
+        #pauseBtn {
+            background: #ff9800;
+        }
+
+        #pauseBtn:hover {
+            background: #f57c00;
+        }
+
+        #resetBtn {
+            background: #f44336;
+        }
+
+        #resetBtn:hover {
+            background: #d32f2f;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: 10px;
+        }
+
+        #overlay.hidden {
+            display: none;
+        }
+
+        #overlay h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        #overlay p {
+            font-size: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .menu-btn {
+            padding: 15px 40px;
+            font-size: 24px;
+            background: #4caf50;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .menu-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        #gameOverScore {
+            font-size: 32px;
+            color: #ff9800;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            #topBar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .plant-card {
+                width: 50px;
+                height: 70px;
+            }
+
+            .plant-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 20px;
+            }
+
+            #overlay h1 {
+                font-size: 36px;
+            }
+
+            #overlay p {
+                font-size: 18px;
+            }
+
+            .menu-btn {
+                padding: 12px 30px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="topBar">
+            <div class="stat-item">
+                <div class="stat-icon sun-icon">☀</div>
+                <span id="sunCount">50</span>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon wave-icon">🌊</div>
+                <span>波次: <span id="waveCount">0</span></span>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon heart-icon">❤</div>
+                <span>生命: <span id="lifeCount">10</span></span>
+            </div>
+        </div>
+
+        <div id="plantBar">
+            <div class="plant-card" id="sunflowerCard" data-plant="sunflower">
+                <div class="plant-icon sunflower-icon">🌻</div>
+                <div class="plant-cost">50☀</div>
+            </div>
+            <div class="plant-card" id="peashooterCard" data-plant="peashooter">
+                <div class="plant-icon peashooter-icon">🌱</div>
+                <div class="plant-cost">100☀</div>
+            </div>
+            <div class="plant-card" id="wallNutCard" data-plant="wall-nut">
+                <div class="plant-icon wall-nut-icon">🥜</div>
+                <div class="plant-cost">50☀</div>
+            </div>
+            <div class="plant-card" id="snowPeaCard" data-plant="snow-pea">
+                <div class="plant-icon snow-pea-icon">❄️</div>
+                <div class="plant-cost">175☀</div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="controlBar">
+            <button id="startBtn" class="control-btn">开始游戏</button>
+            <button id="pauseBtn" class="control-btn">暂停游戏</button>
+            <button id="resetBtn" class="control-btn">重置游戏</button>
+        </div>
+
+        <div id="overlay">
+            <h1 id="menuTitle">植物大战僵尸</h1>
+            <p id="menuDescription">
+                欢迎来到植物大战僵尸！<br>
+                选择植物，种植在草坪上，抵御僵尸的入侵！<br>
+                点击阳光收集它们，用阳光购买更多植物。
+            </p>
+            <div id="gameOverScore" style="display: none;"></div>
+            <button id="menuBtn" class="menu-btn">开始游戏</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const GameState = {
+            MENU: 'menu',
+            PLAYING: 'playing',
+            PAUSED: 'paused',
+            GAME_OVER: 'gameOver'
+        };
+
+        // 游戏配置
+        const CONFIG = {
+            ROWS: 5,
+            COLS: 9,
+            CELL_WIDTH: 80,
+            CELL_HEIGHT: 100,
+            GRASS_TOP: 0,
+            ZOMBIE_SPAWN_INTERVAL: 8000,
+            SUN_SPAWN_INTERVAL: 10000,
+            WAVE_INTERVAL: 30000
+        };
+
+        // 植物类型
+        const PLANT_TYPES = {
+            sunflower: {
+                name: '向日葵',
+                cost: 50,
+                health: 100,
+                sunProduction: 25,
+                productionInterval: 10000,
+                color: '#ffeb3b',
+                size: 40
+            },
+            peashooter: {
+                name: '豌豆射手',
+                cost: 100,
+                health: 100,
+                damage: 25,
+                shootInterval: 1500,
+                color: '#4caf50',
+                size: 40
+            },
+            'wall-nut': {
+                name: '坚果',
+                cost: 50,
+                health: 400,
+                color: '#8d6e63',
+                size: 50
+            },
+            'snow-pea': {
+                name: '寒冰射手',
+                cost: 175,
+                health: 100,
+                damage: 25,
+                shootInterval: 1500,
+                slowEffect: true,
+                color: '#00bcd4',
+                size: 40
+            }
+        };
+
+        // 僵尸类型
+        const ZOMBIE_TYPES = {
+            normal: {
+                name: '普通僵尸',
+                health: 100,
+                speed: 0.5,
+                damage: 20,
+                attackInterval: 1000,
+                color: '#795548',
+                size: 40
+            },
+            conehead: {
+                name: '路障僵尸',
+                health: 200,
+                speed: 0.5,
+                damage: 20,
+                attackInterval: 1000,
+                color: '#ff9800',
+                size: 40
+            },
+            buckethead: {
+                name: '铁桶僵尸',
+                health: 400,
+                speed: 0.5,
+                damage: 20,
+                attackInterval: 1000,
+                color: '#607d8b',
+                size: 40
+            }
+        };
+
+        // 游戏对象
+        class Game {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.overlay = document.getElementById('overlay');
+                this.sunCountElement = document.getElementById('sunCount');
+                this.waveCountElement = document.getElementById('waveCount');
+                this.lifeCountElement = document.getElementById('lifeCount');
+
+                this.state = GameState.MENU;
+                this.sunCount = 50;
+                this.waveCount = 0;
+                this.lifeCount = 10;
+                this.selectedPlant = null;
+                this.lastTime = 0;
+
+                this.plants = [];
+                this.zombies = [];
+                this.bullets = [];
+                this.suns = [];
+
+                this.zombieSpawnTimer = 0;
+                this.sunSpawnTimer = 0;
+                this.waveTimer = 0;
+
+                this.resizeCanvas();
+                this.setupEventListeners();
+                this.updateUI();
+            }
+
+            resizeCanvas() {
+                const container = this.canvas.parentElement;
+                const rect = container.getBoundingClientRect();
+                
+                // 计算合适的Canvas尺寸
+                const availableWidth = rect.width - 20; // 减去margin
+                const availableHeight = rect.height - 180; // 减去顶部栏、植物栏和控制栏的高度
+                
+                // 保持网格比例
+                const gridWidth = CONFIG.COLS * CONFIG.CELL_WIDTH;
+                const gridHeight = CONFIG.ROWS * CONFIG.CELL_HEIGHT;
+                
+                // 计算缩放比例
+                const scaleX = availableWidth / gridWidth;
+                const scaleY = availableHeight / gridHeight;
+                const scale = Math.min(scaleX, scaleY, 1); // 最大不超过原始大小
+                
+                // 设置Canvas尺寸
+                this.canvas.width = gridWidth * scale;
+                this.canvas.height = gridHeight * scale;
+                
+                // 保存缩放比例
+                this.scale = scale;
+                this.offsetX = 0;
+                this.offsetY = 0;
+            }
+
+            setupEventListeners() {
+                // 窗口大小改变
+                window.addEventListener('resize', () => this.resizeCanvas());
+
+                // 植物卡片点击
+                document.querySelectorAll('.plant-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        const plantType = e.currentTarget.dataset.plant;
+                        this.selectPlant(plantType);
+                    });
+                });
+
+                // Canvas点击
+                this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+
+                // 控制按钮
+                document.getElementById('startBtn').addEventListener('click', () => this.startGame());
+                document.getElementById('pauseBtn').addEventListener('click', () => this.togglePause());
+                document.getElementById('resetBtn').addEventListener('click', () => this.resetGame());
+                document.getElementById('menuBtn').addEventListener('click', () => this.startGame());
+
+                // 键盘快捷键
+                document.addEventListener('keydown', (e) => {
+                    switch(e.key) {
+                        case ' ':
+                            if (this.state === GameState.PLAYING || this.state === GameState.PAUSED) {
+                                this.togglePause();
+                            } else if (this.state === GameState.MENU) {
+                                this.startGame();
+                            }
+                            break;
+                        case 'r':
+                            this.resetGame();
+                            break;
+                        case '1':
+                            this.selectPlant('sunflower');
+                            break;
+                        case '2':
+                            this.selectPlant('peashooter');
+                            break;
+                        case '3':
+                            this.selectPlant('wall-nut');
+                            break;
+                        case '4':
+                            this.selectPlant('snow-pea');
+                            break;
+                        case 'Escape':
+                            this.deselectPlant();
+                            break;
+                    }
+                });
+            }
+
+            selectPlant(plantType) {
+                if (this.state !== GameState.PLAYING) return;
+                
+                const plantConfig = PLANT_TYPES[plantType];
+                if (this.sunCount >= plantConfig.cost) {
+                    this.selectedPlant = plantType;
+                    this.updatePlantCards();
+                }
+            }
+
+            deselectPlant() {
+                this.selectedPlant = null;
+                this.updatePlantCards();
+            }
+
+            updatePlantCards() {
+                document.querySelectorAll('.plant-card').forEach(card => {
+                    const plantType = card.dataset.plant;
+                    const plantConfig = PLANT_TYPES[plantType];
+                    
+                    card.classList.remove('selected', 'disabled');
+                    
+                    if (plantConfig.cost > this.sunCount) {
+                        card.classList.add('disabled');
+                    }
+                    
+                    if (this.selectedPlant === plantType) {
+                        card.classList.add('selected');
+                    }
+                });
+            }
+
+            handleCanvasClick(e) {
+                if (this.state !== GameState.PLAYING) return;
+
+                const rect = this.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                // 检查是否点击了阳光
+                for (let i = this.suns.length - 1; i >= 0; i--) {
+                    const sun = this.suns[i];
+                    if (x >= sun.x && x <= sun.x + sun.size && 
+                        y >= sun.y && y <= sun.y + sun.size) {
+                        this.collectSun(i);
+                        return;
+                    }
+                }
+
+                // 检查是否点击了格子种植植物
+                if (this.selectedPlant) {
+                    const col = Math.floor(x / (CONFIG.CELL_WIDTH * this.scale));
+                    const row = Math.floor(y / (CONFIG.CELL_HEIGHT * this.scale));
+
+                    if (row >= 0 && row < CONFIG.ROWS && col >= 0 && col < CONFIG.COLS) {
+                        this.tryPlant(row, col);
+                    }
+                }
+            }
+
+            tryPlant(row, col) {
+                // 检查该位置是否已有植物
+                const existingPlant = this.plants.find(p => p.row === row && p.col === col);
+                if (existingPlant) return;
+
+                const plantConfig = PLANT_TYPES[this.selectedPlant];
+                if (this.sunCount >= plantConfig.cost) {
+                    this.sunCount -= plantConfig.cost;
+                    
+                    const plant = {
+                        type: this.selectedPlant,
+                        row: row,
+                        col: col,
+                        x: col * CONFIG.CELL_WIDTH * this.scale + (CONFIG.CELL_WIDTH * this.scale - plantConfig.size * this.scale) / 2,
+                        y: row * CONFIG.CELL_HEIGHT * this.scale + (CONFIG.CELL_HEIGHT * this.scale - plantConfig.size * this.scale) / 2,
+                        health: plantConfig.health,
+                        maxHealth: plantConfig.health,
+                        ...plantConfig,
+                        lastProduction: 0,
+                        lastShoot: 0
+                    };
+
+                    this.plants.push(plant);
+                    this.updateUI();
+                    this.updatePlantCards();
+                }
+            }
+
+            collectSun(index) {
+                const sun = this.suns[index];
+                this.sunCount += sun.value;
+                this.suns.splice(index, 1);
+                this.updateUI();
+                this.updatePlantCards();
+            }
+
+            spawnSun() {
+                const x = Math.random() * (this.canvas.width - 40);
+                const y = -40;
+                
+                this.suns.push({
+                    x: x,
+                    y: y,
+                    size: 40 * this.scale,
+                    speed: 1 * this.scale,
+                    value: 25,
+                    lifetime: 10000 // 10秒后消失
+                });
+            }
+
+            spawnZombie() {
+                const row = Math.floor(Math.random() * CONFIG.ROWS);
+                
+                // 根据波次选择僵尸类型
+                let zombieType = 'normal';
+                const rand = Math.random();
+                
+                if (this.waveCount > 3) {
+                    if (rand < 0.2) zombieType = 'buckethead';
+                    else if (rand < 0.5) zombieType = 'conehead';
+                } else if (this.waveCount > 1) {
+                    if (rand < 0.3) zombieType = 'conehead';
+                }
+
+                const zombieConfig = ZOMBIE_TYPES[zombieType];
+                
+                this.zombies.push({
+                    type: zombieType,
+                    row: row,
+                    x: this.canvas.width,
+                    y: row * CONFIG.CELL_HEIGHT * this.scale + (CONFIG.CELL_HEIGHT * this.scale - zombieConfig.size * this.scale) / 2,
+                    health: zombieConfig.health * (1 + this.waveCount * 0.1), // 波次增加，生命值增加
+                    maxHealth: zombieConfig.health * (1 + this.waveCount * 0.1),
+                    speed: zombieConfig.speed * this.scale,
+                    damage: zombieConfig.damage,
+                    attackInterval: zombieConfig.attackInterval,
+                    lastAttack: 0,
+                    isSlowed: false,
+                    slowTimer: 0,
+                    ...zombieConfig
+                });
+            }
+
+            startGame() {
+                this.state = GameState.PLAYING;
+                this.overlay.classList.add('hidden');
+                this.updateUI();
+                this.updatePlantCards();
+                this.lastTime = performance.now();
+                requestAnimationFrame((time) => this.gameLoop(time));
+            }
+
+            togglePause() {
+                if (this.state === GameState.PLAYING) {
+                    this.state = GameState.PAUSED;
+                } else if (this.state === GameState.PAUSED) {
+                    this.state = GameState.PLAYING;
+                    this.lastTime = performance.now();
+                    requestAnimationFrame((time) => this.gameLoop(time));
+                }
+            }
+
+            resetGame() {
+                this.state = GameState.MENU;
+                this.sunCount = 50;
+                this.waveCount = 0;
+                this.lifeCount = 10;
+                this.selectedPlant = null;
+                this.plants = [];
+                this.zombies = [];
+                this.bullets = [];
+                this.suns = [];
+                this.zombieSpawnTimer = 0;
+                this.sunSpawnTimer = 0;
+                this.waveTimer = 0;
+
+                this.overlay.classList.remove('hidden');
+                document.getElementById('menuTitle').textContent = '植物大战僵尸';
+                document.getElementById('menuDescription').innerHTML = 
+                    '欢迎来到植物大战僵尸！<br>' +
+                    '选择植物，种植在草坪上，抵御僵尸的入侵！<br>' +
+                    '点击阳光收集它们，用阳光购买更多植物。';
+                document.getElementById('gameOverScore').style.display = 'none';
+                document.getElementById('menuBtn').textContent = '开始游戏';
+
+                this.updateUI();
+                this.updatePlantCards();
+            }
+
+            gameOver() {
+                this.state = GameState.GAME_OVER;
+                this.overlay.classList.remove('hidden');
+                document.getElementById('menuTitle').textContent = '游戏结束';
+                document.getElementById('menuDescription').innerHTML = 
+                    '僵尸进入了你的房子！<br>' +
+                    '你坚持了 ' + this.waveCount + ' 波次。';
+                document.getElementById('gameOverScore').style.display = 'block';
+                document.getElementById('gameOverScore').textContent = '最终波次: ' + this.waveCount;
+                document.getElementById('menuBtn').textContent = '重新开始';
+            }
+
+            updateUI() {
+                this.sunCountElement.textContent = this.sunCount;
+                this.waveCountElement.textContent = this.waveCount;
+                this.lifeCountElement.textContent = this.lifeCount;
+            }
+
+            gameLoop(currentTime) {
+                if (this.state !== GameState.PLAYING) return;
+
+                const deltaTime = currentTime - this.lastTime;
+                this.lastTime = currentTime;
+
+                this.update(deltaTime);
+                this.render();
+
+                requestAnimationFrame((time) => this.gameLoop(time));
+            }
+
+            update(deltaTime) {
+                // 更新计时器
+                this.zombieSpawnTimer += deltaTime;
+                this.sunSpawnTimer += deltaTime;
+                this.waveTimer += deltaTime;
+
+                // 生成阳光
+                if (this.sunSpawnTimer >= CONFIG.SUN_SPAWN_INTERVAL) {
+                    this.spawnSun();
+                    this.sunSpawnTimer = 0;
+                }
+
+                // 生成僵尸
+                const spawnInterval = Math.max(2000, CONFIG.ZOMBIE_SPAWN_INTERVAL - this.waveCount * 500);
+                if (this.zombieSpawnTimer >= spawnInterval) {
+                    this.spawnZombie();
+                    this.zombieSpawnTimer = 0;
+                }
+
+                // 波次更新
+                if (this.waveTimer >= CONFIG.WAVE_INTERVAL) {
+                    this.waveCount++;
+                    this.waveTimer = 0;
+                    this.updateUI();
+                }
+
+                // 更新阳光
+                for (let i = this.suns.length - 1; i >= 0; i--) {
+                    const sun = this.suns[i];
+                    sun.y += sun.speed;
+                    sun.lifetime -= deltaTime;
+
+                    if (sun.y > this.canvas.height || sun.lifetime <= 0) {
+                        this.suns.splice(i, 1);
+                    }
+                }
+
+                // 更新植物
+                for (let i = this.plants.length - 1; i >= 0; i--) {
+                    const plant = this.plants[i];
+
+                    // 向日葵生产阳光
+                    if (plant.type === 'sunflower') {
+                        plant.lastProduction += deltaTime;
+                        if (plant.lastProduction >= plant.productionInterval) {
+                            this.suns.push({
+                                x: plant.x + (plant.size * this.scale - 30 * this.scale) / 2,
+                                y: plant.y + (plant.size * this.scale - 30 * this.scale) / 2,
+                                size: 30 * this.scale,
+                                speed: 0.5 * this.scale,
+                                value: plant.sunProduction,
+                                lifetime: 10000
+                            });
+                            plant.lastProduction = 0;
+                        }
+                    }
+
+                    // 豌豆射手和寒冰射手攻击
+                    if (plant.type === 'peashooter' || plant.type === 'snow-pea') {
+                        plant.lastShoot += deltaTime;
+                        
+                        // 检查同一行是否有僵尸
+                        const hasZombieInRow = this.zombies.some(z => z.row === plant.row);
+                        
+                        if (plant.lastShoot >= plant.shootInterval && hasZombieInRow) {
+                            this.bullets.push({
+                                x: plant.x + plant.size * this.scale,
+                                y: plant.y + plant.size * this.scale / 2 - 5 * this.scale,
+                                row: plant.row,
+                                speed: 5 * this.scale,
+                                damage: plant.damage,
+                                slowEffect: plant.slowEffect || false,
+                                size: 10 * this.scale,
+                                color: plant.slowEffect ? '#00bcd4' : '#4caf50'
+                            });
+                            plant.lastShoot = 0;
+                        }
+                    }
+
+                    // 检查植物是否死亡
+                    if (plant.health <= 0) {
+                        this.plants.splice(i, 1);
+                    }
+                }
+
+                // 更新僵尸
+                for (let i = this.zombies.length - 1; i >= 0; i--) {
+                    const zombie = this.zombies[i];
+
+                    // 更新减速效果
+                    if (zombie.isSlowed) {
+                        zombie.slowTimer -= deltaTime;
+                        if (zombie.slowTimer <= 0) {
+                            zombie.isSlowed = false;
+                            zombie.speed = ZOMBIE_TYPES[zombie.type].speed * this.scale;
+                        }
+                    }
+
+                    // 检查是否遇到植物
+                    let attacking = false;
+                    for (const plant of this.plants) {
+                        if (plant.row === zombie.row && 
+                            zombie.x <= plant.x + plant.size * this.scale && 
+                            zombie.x + zombie.size * this.scale >= plant.x) {
+                            
+                            attacking = true;
+                            zombie.lastAttack += deltaTime;
+                            if (zombie.lastAttack >= zombie.attackInterval) {
+                                plant.health -= zombie.damage;
+                                zombie.lastAttack = 0;
+                            }
+                            break;
+                        }
+                    }
+
+                    // 移动僵尸
+                    if (!attacking) {
+                        const currentSpeed = zombie.isSlowed ? zombie.speed * 0.5 : zombie.speed;
+                        zombie.x -= currentSpeed;
+                    }
+
+                    // 检查僵尸是否到达左侧
+                    if (zombie.x <= 0) {
+                        this.lifeCount--;
+                        this.zombies.splice(i, 1);
+                        this.updateUI();
+
+                        if (this.lifeCount <= 0) {
+                            this.gameOver();
+                            return;
+                        }
+                    }
+
+                    // 检查僵尸是否死亡
+                    if (zombie.health <= 0) {
+                        this.zombies.splice(i, 1);
+                    }
+                }
+
+                // 更新子弹
+                for (let i = this.bullets.length - 1; i >= 0; i--) {
+                    const bullet = this.bullets[i];
+                    bullet.x += bullet.speed;
+
+                    // 检查子弹是否击中僵尸
+                    for (const zombie of this.zombies) {
+                        if (zombie.row === bullet.row && 
+                            bullet.x + bullet.size >= zombie.x && 
+                            bullet.x <= zombie.x + zombie.size * this.scale) {
+                            
+                            zombie.health -= bullet.damage;
+                            
+                            if (bullet.slowEffect && !zombie.isSlowed) {
+                                zombie.isSlowed = true;
+                                zombie.slowTimer = 3000; // 3秒减速
+                                zombie.speed = ZOMBIE_TYPES[zombie.type].speed * this.scale * 0.5;
+                            }
+                            
+                            this.bullets.splice(i, 1);
+                            break;
+                        }
+                    }
+
+                    // 检查子弹是否超出屏幕
+                    if (bullet.x > this.canvas.width) {
+                        this.bullets.splice(i, 1);
+                    }
+                }
+            }
+
+            render() {
+                // 清空画布
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // 绘制背景
+                this.ctx.fillStyle = '#8bc34a';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // 绘制网格线
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                this.ctx.lineWidth = 1;
+
+                // 绘制水平线
+                for (let i = 0; i <= CONFIG.ROWS; i++) {
+                    const y = i * CONFIG.CELL_HEIGHT * this.scale;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, y);
+                    this.ctx.lineTo(this.canvas.width, y);
+                    this.ctx.stroke();
+                }
+
+                // 绘制垂直线
+                for (let i = 0; i <= CONFIG.COLS; i++) {
+                    const x = i * CONFIG.CELL_WIDTH * this.scale;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, 0);
+                    this.ctx.lineTo(x, this.canvas.height);
+                    this.ctx.stroke();
+                }
+
+                // 绘制植物
+                for (const plant of this.plants) {
+                    const x = plant.x;
+                    const y = plant.y;
+                    const size = plant.size * this.scale;
+
+                    // 绘制植物主体
+                    this.ctx.fillStyle = plant.color;
+                    
+                    if (plant.type === 'sunflower') {
+                        // 向日葵 - 圆形
+                        this.ctx.beginPath();
+                        this.ctx.arc(x + size/2, y + size/2, size/2, 0, Math.PI * 2);
+                        this.ctx.fill();
+                        
+                        // 花盘
+                        this.ctx.fillStyle = '#ff5722';
+                        this.ctx.beginPath();
+                        this.ctx.arc(x + size/2, y + size/2, size/4, 0, Math.PI * 2);
+                        this.ctx.fill();
+                    } else if (plant.type === 'peashooter') {
+                        // 豌豆射手 - 方形
+                        this.ctx.fillRect(x, y, size, size);
+                        
+                        // 嘴巴
+                        this.ctx.fillStyle = '#2e7d32';
+                        this.ctx.fillRect(x + size * 0.7, y + size * 0.4, size * 0.3, size * 0.2);
+                    } else if (plant.type === 'wall-nut') {
+                        // 坚果 - 圆形
+                        this.ctx.beginPath();
+                        this.ctx.arc(x + size/2, y + size/2, size/2, 0, Math.PI * 2);
+                        this.ctx.fill();
+                        
+                        // 纹理
+                        this.ctx.strokeStyle = '#5d4037';
+                        this.ctx.lineWidth = 2;
+                        this.ctx.beginPath();
+                        this.ctx.arc(x + size/2, y + size/2, size/4, 0, Math.PI * 2);
+                        this.ctx.stroke();
+                    } else if (plant.type === 'snow-pea') {
+                        // 寒冰射手 - 方形
+                        this.ctx.fillRect(x, y, size, size);
+                        
+                        // 嘴巴
+                        this.ctx.fillStyle = '#00838f';
+                        this.ctx.fillRect(x + size * 0.7, y + size * 0.4, size * 0.3, size * 0.2);
+                        
+                        // 冰晶效果
+                        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                        this.ctx.beginPath();
+                        this.ctx.arc(x + size * 0.2, y + size * 0.8, size * 0.15, 0, Math.PI * 2);
+                        this.ctx.fill();
+                    }
+
+                    // 绘制血条
+                    const healthPercent = plant.health / plant.maxHealth;
+                    const barWidth = size;
+                    const barHeight = 5 * this.scale;
+                    const barX = x;
+                    const barY = y - barHeight - 5 * this.scale;
+
+                    // 背景
+                    this.ctx.fillStyle = '#f44336';
+                    this.ctx.fillRect(barX, barY, barWidth, barHeight);
+
+                    // 前景
+                    this.ctx.fillStyle = '#4caf50';
+                    this.ctx.fillRect(barX, barY, barWidth * healthPercent, barHeight);
+                }
+
+                // 绘制僵尸
+                for (const zombie of this.zombies) {
+                    const x = zombie.x;
+                    const y = zombie.y;
+                    const size = zombie.size * this.scale;
+
+                    // 绘制僵尸主体
+                    if (zombie.type === 'normal') {
+                        // 普通僵尸 - 棕色
+                        this.ctx.fillStyle = zombie.color;
+                        this.ctx.fillRect(x, y, size, size);
+                        
+                        // 眼睛
+                        this.ctx.fillStyle = '#fff';
+                        this.ctx.fillRect(x + size * 0.2, y + size * 0.2, size * 0.2, size * 0.15);
+                        this.ctx.fillRect(x + size * 0.6, y + size * 0.2, size * 0.2, size * 0.15);
+                        
+                        // 嘴巴
+                        this.ctx.fillStyle = '#3e2723';
+                        this.ctx.fillRect(x + size * 0.3, y + size * 0.6, size * 0.4, size * 0.15);
+                    } else if (zombie.type === 'conehead') {
+                        // 路障僵尸
+                        this.ctx.fillStyle = '#795548';
+                        this.ctx.fillRect(x, y, size, size);
+                        
+                        // 路障
+                        this.ctx.fillStyle = zombie.color;
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(x + size/2, y - size * 0.3);
+                        this.ctx.lineTo(x + size * 0.2, y + size * 0.2);
+                        this.ctx.lineTo(x + size * 0.8, y + size * 0.2);
+                        this.ctx.closePath();
+                        this.ctx.fill();
+                        
+                        // 眼睛
+                        this.ctx.fillStyle = '#fff';
+                        this.ctx.fillRect(x + size * 0.2, y + size * 0.3, size * 0.2, size * 0.15);
+                        this.ctx.fillRect(x + size * 0.6, y + size * 0.3, size * 0.2, size * 0.15);
+                    } else if (zombie.type === 'buckethead') {
+                        // 铁桶僵尸
+                        this.ctx.fillStyle = '#795548';
+                        this.ctx.fillRect(x, y, size, size);
+                        
+                        // 铁桶
+                        this.ctx.fillStyle = zombie.color;
+                        this.ctx.fillRect(x + size * 0.1, y - size * 0.4, size * 0.8, size * 0.5);
+                        
+                        // 桶顶
+                        this.ctx.fillStyle = '#455a64';
+                        this.ctx.fillRect(x + size * 0.1, y - size * 0.4, size * 0.8, size * 0.1);
+                        
+                        // 眼睛
+                        this.ctx.fillStyle = '#fff';
+                        this.ctx.fillRect(x + size * 0.2, y + size * 0.3, size * 0.2, size * 0.15);
+                        this.ctx.fillRect(x + size * 0.6, y + size * 0.3, size * 0.2, size * 0.15);
+                    }
+
+                    // 减速效果
+                    if (zombie.isSlowed) {
+                        this.ctx.fillStyle = 'rgba(0, 188, 212, 0.3)';
+                        this.ctx.fillRect(x, y, size, size);
+                    }
+
+                    // 绘制血条
+                    const healthPercent = zombie.health / zombie.maxHealth;
+                    const barWidth = size;
+                    const barHeight = 5 * this.scale;
+                    const barX = x;
+                    const barY = y - barHeight - 5 * this.scale;
+
+                    // 背景
+                    this.ctx.fillStyle = '#f44336';
+                    this.ctx.fillRect(barX, barY, barWidth, barHeight);
+
+                    // 前景
+                    this.ctx.fillStyle = '#4caf50';
+                    this.ctx.fillRect(barX, barY, barWidth * healthPercent, barHeight);
+                }
+
+                // 绘制子弹
+                for (const bullet of this.bullets) {
+                    this.ctx.fillStyle = bullet.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(bullet.x + bullet.size/2, bullet.y + bullet.size/2, bullet.size/2, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+
+                // 绘制阳光
+                for (const sun of this.suns) {
+                    const x = sun.x;
+                    const y = sun.y;
+                    const size = sun.size;
+
+                    // 阳光主体
+                    this.ctx.fillStyle = '#ffeb3b';
+                    this.ctx.beginPath();
+                    this.ctx.arc(x + size/2, y + size/2, size/2, 0, Math.PI * 2);
+                    this.ctx.fill();
+
+                    // 阳光光芒
+                    this.ctx.strokeStyle = '#ffc107';
+                    this.ctx.lineWidth = 2;
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (i / 8) * Math.PI * 2;
+                        const startX = x + size/2 + Math.cos(angle) * (size/2 * 0.8);
+                        const startY = y + size/2 + Math.sin(angle) * (size/2 * 0.8);
+                        const endX = x + size/2 + Math.cos(angle) * (size/2 * 1.2);
+                        const endY = y + size/2 + Math.sin(angle) * (size/2 * 1.2);
+                        
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(startX, startY);
+                        this.ctx.lineTo(endX, endY);
+                        this.ctx.stroke();
+                    }
+
+                    // 阳光值
+                    this.ctx.fillStyle = '#ff5722';
+                    this.ctx.font = `${12 * this.scale}px Arial`;
+                    this.ctx.textAlign = 'center';
+                    this.ctx.textBaseline = 'middle';
+                    this.ctx.fillText('+' + sun.value, x + size/2, y + size/2);
+                }
+            }
+        }
+
+        // 初始化游戏
+        const game = new Game();
+    </script>
+</body>
+</html>
