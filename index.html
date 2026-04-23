@@ -494,9 +494,13 @@
                 const scaleY = availableHeight / gridHeight;
                 const scale = Math.min(scaleX, scaleY, 1); // 最大不超过原始大小
                 
-                // 设置Canvas尺寸
+                // 设置Canvas绘图缓冲区尺寸
                 this.canvas.width = gridWidth * scale;
                 this.canvas.height = gridHeight * scale;
+                
+                // 设置Canvas元素的CSS显示尺寸，确保与绘图缓冲区一致
+                this.canvas.style.width = (gridWidth * scale) + 'px';
+                this.canvas.style.height = (gridHeight * scale) + 'px';
                 
                 // 保存缩放比例
                 this.scale = scale;
@@ -593,8 +597,14 @@
                 if (this.state !== GameState.PLAYING) return;
 
                 const rect = this.canvas.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
+                // 获取Canvas的计算样式，以确定边框宽度
+                const computedStyle = window.getComputedStyle(this.canvas);
+                const borderLeft = parseFloat(computedStyle.borderLeftWidth) || 0;
+                const borderTop = parseFloat(computedStyle.borderTopWidth) || 0;
+                
+                // 计算相对于绘图区域的点击坐标（减去边框宽度）
+                const x = e.clientX - rect.left - borderLeft;
+                const y = e.clientY - rect.top - borderTop;
 
                 // 检查是否点击了阳光（使用圆形碰撞检测，考虑光芒范围）
                 for (let i = this.suns.length - 1; i >= 0; i--) {
