@@ -596,11 +596,19 @@
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
 
-                // 检查是否点击了阳光
+                // 检查是否点击了阳光（使用圆形碰撞检测，考虑光芒范围）
                 for (let i = this.suns.length - 1; i >= 0; i--) {
                     const sun = this.suns[i];
-                    if (x >= sun.x && x <= sun.x + sun.size && 
-                        y >= sun.y && y <= sun.y + sun.size) {
+                    const sunCenterX = sun.x + sun.size / 2;
+                    const sunCenterY = sun.y + sun.size / 2;
+                    const clickRadius = sun.size / 2 * 1.5; // 扩大点击范围到1.5倍，包含光芒
+                    
+                    // 计算点击点到阳光中心的距离
+                    const distance = Math.sqrt(
+                        Math.pow(x - sunCenterX, 2) + Math.pow(y - sunCenterY, 2)
+                    );
+                    
+                    if (distance <= clickRadius) {
                         this.collectSun(i);
                         return;
                     }
@@ -654,13 +662,13 @@
             }
 
             spawnSun() {
-                const x = Math.random() * (this.canvas.width - 40);
-                const y = -40;
+                const x = Math.random() * (this.canvas.width - 40 * this.scale);
+                const y = -40 * this.scale;
                 
                 this.suns.push({
                     x: x,
                     y: y,
-                    size: 40 * this.scale,
+                    size: 30 * this.scale, // 统一使用30px大小，与向日葵生产的阳光一致
                     speed: 1 * this.scale,
                     value: 25,
                     lifetime: 10000 // 10秒后消失
